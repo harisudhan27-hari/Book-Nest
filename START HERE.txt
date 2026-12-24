@@ -1,0 +1,20 @@
+BOOKNEST | Windows 64-bit
+
+1. Extract the whole ZIP to a short folder on a local drive.
+2. Double-click Start BookNest.cmd. MySQL Server 8.x must be installed.
+3. On the first run, create your admin password. The username is admin.
+   Press Enter to skip email. Password characters stay hidden as you type.
+4. The website opens in your browser. Use the Admin link after signing in
+   as admin, or use the address ending in /admin/ shown in the window.
+5. Keep that window open. Press Ctrl+C in the window to stop the site.
+   Use the same launcher next time to keep your changes.
+
+The default address is http://127.0.0.1:8001/
+If the port is busy, use the exact address printed in the window.
+
+This copy starts with nine sample services and an empty booking history.
+User accounts, passwords and bookings from other copies are private.
+Keep the .local folder created on first run private. Share the original
+ZIP instead of re-zipping your working copy.
+
+See README.md for development, tests, password changes and manual setup.
