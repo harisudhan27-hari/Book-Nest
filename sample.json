@@ -1,0 +1,119 @@
+[
+  {
+    "model": "bookings.service",
+    "pk": 1,
+    "fields": {
+      "name": "The Gentleman's Cut",
+      "category": "Barber Shop",
+      "location": "Indiranagar, Bengaluru",
+      "price": 450,
+      "rating": 4.9,
+      "description": "A one-hour haircut, beard trim and finish with a dedicated barber.",
+      "photo": "http://localhost:8000/static/photos/1.jpg"
+    }
+  },
+  {
+    "model": "bookings.service",
+    "pk": 2,
+    "fields": {
+      "name": "Palm Grove Resort",
+      "category": "Hotel",
+      "location": "Whitefield, Bengaluru",
+      "price": 4200,
+      "rating": 4.8,
+      "description": "Poolside double room for two with breakfast and Wi-Fi.",
+      "photo": "http://localhost:8000/static/photos/2.jpg"
+    }
+  },
+  {
+    "model": "bookings.service",
+    "pk": 3,
+    "fields": {
+      "name": "The Grand Pavilion",
+      "category": "Function Hall",
+      "location": "Koramangala, Bengaluru",
+      "price": 65000,
+      "rating": 4.9,
+      "description": "Air-conditioned ballroom for up to 350 guests with stage and dining space.",
+      "photo": "http://localhost:8000/static/photos/3.jpg"
+    }
+  },
+  {
+    "model": "bookings.service",
+    "pk": 4,
+    "fields": {
+      "name": "Azure Suites",
+      "category": "Hotel",
+      "location": "MG Road, Bengaluru",
+      "price": 3800,
+      "rating": 4.7,
+      "description": "A private king suite for two close to the city center.",
+      "photo": "http://localhost:8000/static/photos/12.jpg"
+    }
+  },
+  {
+    "model": "bookings.service",
+    "pk": 5,
+    "fields": {
+      "name": "Blade & Brush",
+      "category": "Barber Shop",
+      "location": "Koramangala, Bengaluru",
+      "price": 350,
+      "rating": 4.8,
+      "description": "A full hour for a precision cut, wash and style.",
+      "photo": "http://localhost:8000/static/photos/5.jpg"
+    }
+  },
+  {
+    "model": "bookings.service",
+    "pk": 6,
+    "fields": {
+      "name": "Marigold Hall",
+      "category": "Function Hall",
+      "location": "Whitefield, Bengaluru",
+      "price": 45000,
+      "rating": 4.6,
+      "description": "A flower-filled space for celebrations of up to 120 guests.",
+      "photo": "http://localhost:8000/static/photos/6.jpg"
+    }
+  },
+  {
+    "model": "bookings.service",
+    "pk": 7,
+    "fields": {
+      "name": "Blue Haven",
+      "category": "Hotel",
+      "location": "Indiranagar, Bengaluru",
+      "price": 5200,
+      "rating": 4.9,
+      "description": "A deluxe room for two with access to the pool and garden.",
+      "photo": "http://localhost:8000/static/photos/7.jpg"
+    }
+  },
+  {
+    "model": "bookings.service",
+    "pk": 8,
+    "fields": {
+      "name": "Classic Crew",
+      "category": "Barber Shop",
+      "location": "MG Road, Bengaluru",
+      "price": 300,
+      "rating": 4.6,
+      "description": "Classic cut and hot towel shave in a one-hour appointment.",
+      "photo": "http://localhost:8000/static/photos/8.jpg"
+    }
+  },
+  {
+    "model": "bookings.service",
+    "pk": 9,
+    "fields": {
+      "name": "Ivory Banquets",
+      "category": "Function Hall",
+      "location": "Indiranagar, Bengaluru",
+      "price": 55000,
+      "rating": 4.8,
+      "description": "A full-day reception space with seating for 200 guests.",
+      "photo": "http://localhost:8000/static/photos/9.jpg"
+    }
+  }
+]
