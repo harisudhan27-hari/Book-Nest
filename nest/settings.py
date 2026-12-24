@@ -10,23 +10,38 @@ For the full list of settings and their values, see
 https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
+import os
+import secrets
 from pathlib import Path
+
+import pymysql
+
+# Use Django's MySQL backend without compiling a C extension on Vercel.
+pymysql.install_as_MySQLdb()
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-# Quick-start development settings - unsuitable for production
-# See https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/
+ON_VERCEL = bool(os.getenv('VERCEL') or os.getenv('VERCEL_URL') or os.getenv('VERCEL_ENV'))
+DEBUG = not ON_VERCEL and os.getenv('DEBUG', '1') == '1'
+ALLOWED_HOSTS = [h.strip() for h in os.getenv('DJANGO_ALLOWED_HOSTS', '').split(',') if h.strip()]
+if ON_VERCEL:
+    for name in ('VERCEL_URL', 'VERCEL_BRANCH_URL', 'VERCEL_PROJECT_PRODUCTION_URL'):
+        if os.getenv(name):
+            ALLOWED_HOSTS.append(os.environ[name])
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    CSRF_COOKIE_SECURE = SESSION_COOKIE_SECURE = True
+else:
+    ALLOWED_HOSTS.extend(['localhost', '127.0.0.1', '[::1]'])
 
-# SECURITY WARNING: keep the secret key used in production secret!
-import os
-SECRET_KEY = os.environ['DJANGO_SECRET_KEY']
-
-# SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.getenv('DEBUG', '1') == '1'
-
-ALLOWED_HOSTS = []
+# The catalogue can render during a build or a first deployment before
+# a hosted database is connected. No authentication or writes in this mode.
+required = ['DJANGO_SECRET_KEY', 'MYSQL_PASSWORD']
+if ON_VERCEL:
+    required.extend(['MYSQL_HOST', 'MYSQL_USER', 'MYSQL_DATABASE'])
+CATALOG_ONLY = not all(os.getenv(k) for k in required)
+SECRET_KEY = os.getenv('DJANGO_SECRET_KEY') or secrets.token_urlsafe(64)
 
 
 # Application definition
@@ -74,8 +89,26 @@ WSGI_APPLICATION = 'nest.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
-DATABASES = {'default': dict(ENGINE='django.db.backends.mysql', NAME='booknest', USER=os.getenv('MYSQL_USER','nest'), PASSWORD=os.environ['MYSQL_PASSWORD'], HOST='127.0.0.1', PORT=os.getenv('MYSQL_PORT','3306'))}
+MYSQL_HOST = os.getenv('MYSQL_HOST', '127.0.0.1')
+options = {'charset': 'utf8mb4', 'connect_timeout': 8}
+if ON_VERCEL or MYSQL_HOST not in ('127.0.0.1', 'localhost', '::1'):
+    options.update(ssl_verify_cert=True, ssl_verify_identity=True)
+    if os.getenv('MYSQL_SSL_CA'):
+        options['ssl_ca'] = os.environ['MYSQL_SSL_CA']
+DATABASES = {'default': {
+    'ENGINE': 'django.db.backends.mysql',
+    'NAME': os.getenv('MYSQL_DATABASE', 'booknest'),
+    'HOST': MYSQL_HOST,
+    'USER': os.getenv('MYSQL_USER', 'nest'),
+    'PASSWORD': os.getenv('MYSQL_PASSWORD', ''),
+    'PORT': os.getenv('MYSQL_PORT', '3306'),
+    'OPTIONS': options,
+}}
+if CATALOG_ONLY:
+    # Never probe a database from a preview, even during server startup.
+    DATABASES = {'default': {'ENGINE': 'django.db.backends.dummy'}}
 STATICFILES_DIRS = [BASE_DIR / 'static']
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 
 # Password validation
@@ -112,7 +145,7 @@ USE_TZ = True
 # Static files (CSS, JavaScript, Images)
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
-STATIC_URL = 'static/'
+STATIC_URL = '/static/'
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

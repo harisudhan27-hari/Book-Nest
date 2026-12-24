@@ -33,9 +33,10 @@ function App(){
  const [saved,save]=state(JSON.parse(localStorage.savedServices||'[]'))
  const load=()=>api().then(set).catch(e=>err(e.message))
  useEffect(()=>{load();window.onhashchange=()=>{setPage(location.hash.slice(1));err('');window.scrollTo(0,0)};window.onfocus=load},[])
- const auth=page==='login'||page==='register', register=page==='register', bookings=page==='bookings', favorites=page==='saved'
+ const preview=data.preview===true
+ const auth=!!data.today&&!preview&&(page==='login'||page==='register'), register=page==='register', bookings=!!data.today&&!preview&&page==='bookings', favorites=page==='saved'
  const home=()=>{search('');loc('');date('');choose(0);order('Recommended');go('')}
- const open=s=>{err('');pick(s);if(!data.user){after('service');go('login')}}
+ const open=s=>{err('');pick(s);if(!data.user&&!preview){after('service');go('login')}}
  const close=()=>{pick(null);ask(null);err('');success(false)}
  async function post(action,form){
   wait(true);err('')
@@ -48,7 +49,7 @@ function App(){
    if(['login','register'].includes(action)){go(pending==='bookings'?'bookings':'');after('')}
   }catch(e){err(e.message)}finally{wait(false)}
  }
- const modal=(selected&&data.user&&!auth)||cancel||done
+ const modal=(selected&&(data.user||preview)&&!auth)||cancel||done
  useEffect(()=>{if(modal){const d=document.querySelector('dialog');d?.showModal()}},[modal])
  const slots=useSlots(day,data)
  const list=data.services.filter(s=>favorites?saved.includes(s.id):(!day||!slots||slots[s.id]?.length)&&(!cat||s.category===cats[cat])&&s.location.includes(place)&&[s.name,s.category,s.location,s.description].join(' ').toLowerCase().includes(query.trim().toLowerCase()))
@@ -59,10 +60,11 @@ function App(){
  return <>
  <header><div className="wrap bar">
  <button className="logo" onClick={home}><CalendarCheck strokeWidth={2.6}/>BookNest</button>
- <nav><button className={!page?'active':''} onClick={home}>Explore</button><button className={bookings?'active':''} onClick={bookingPage}>My bookings</button><button className={favorites?'active':''} onClick={()=>go('saved')}>Saved</button></nav>
- <div className="account">{data.user?<>{data.staff?<a href="/admin/">Admin</a>:<b>{data.user}</b>}<button onClick={()=>post('logout',{})}>Log out</button></>:<><button onClick={()=>go('login')}>Log in</button><button className="blue" onClick={()=>go('register')}>Sign up</button></>}</div>
+ <nav><button className={!page?'active':''} onClick={home}>Explore</button>{!preview&&<button className={bookings?'active':''} onClick={bookingPage}>My bookings</button>}<button className={favorites?'active':''} onClick={()=>go('saved')}>Saved</button></nav>
+ <div className="account">{preview?<b style={{color:"var(--blue)"}}>Preview</b>:data.user?<>{data.staff?<a href="/admin/">Admin</a>:<b>{data.user}</b>}<button onClick={()=>post('logout',{})}>Log out</button></>:<><button onClick={()=>go('login')}>Log in</button><button className="blue" onClick={()=>go('register')}>Sign up</button></>}</div>
  </div></header>
  <main className="wrap">
+ {preview&&<p style={{margin:"0 0 16px",textAlign:"center"}}>Explore sample listings. Accounts and reservations are unavailable in this preview.</p>}
  {auth?<section className="auth"><div/><form key={page} onSubmit={e=>{e.preventDefault();post(page,Object.fromEntries(new FormData(e.target)))}}>
  <h2>{register?'Create your account':'Welcome back'}</h2>
  <p>{selected?'Continue to '+selected.name:'Manage your reservations with BookNest.'}</p>
@@ -80,10 +82,10 @@ function App(){
  <section className="hero" style={{backgroundImage:'linear-gradient(90deg,#03193388,#03193355),url(/static/photos/'+[11,1,3][slide]+'.jpg)'}}>
  <h1>Discover. Book. Enjoy.</h1>
  <div>Book barber shops, hotels and function halls in one place.</div>
- <form className="search" onSubmit={e=>{e.preventDefault();document.querySelector('#results').scrollIntoView({behavior:'smooth'})}}>
+ <form className="search" style={preview?{gridTemplateColumns:"1fr"}:undefined} onSubmit={e=>{e.preventDefault();document.querySelector('#results').scrollIntoView({behavior:'smooth'})}}>
  <label><Search/><input aria-label="Search services" type="search" placeholder="What are you looking for?" value={query} onChange={e=>search(e.target.value)}/></label>
  <label><MapPin/><select aria-label="Location" value={place} onChange={e=>loc(e.target.value)}><option value="">All locations</option>{[...new Set(data.services.map(s=>s.location))].map(l=><option key={l}>{l}</option>)}</select><ChevronDown size={16}/></label>
- <label><CalendarDays/>{day||'Select date'}<input aria-label="Select date" type="date" value={day} min={data.today} onChange={e=>date(e.target.value)} onClick={e=>e.target.showPicker?.()}/></label>
+ {!preview&&<label><CalendarDays/>{day||'Select date'}<input aria-label="Select date" type="date" value={day} min={data.today} onChange={e=>date(e.target.value)} onClick={e=>e.target.showPicker?.()}/></label>}
  <button className="blue">Search</button></form>
  <div className="dots">{[0,1,2].map(i=><button key={i} aria-label={'Photo '+(i+1)} className={slide===i?'on':''} onClick={()=>show(i)}/>)}</div>
  </section>
@@ -94,14 +96,14 @@ function App(){
  {!list.length&&<p>{!data.today?'Loading services…':favorites?'Tap the heart on a service to save it here.':'No matching services.'} <button onClick={home}>Show all services</button></p>}
  <div className="grid">{list.map(s=>{const i=cats.indexOf(s.category),Icon=icons[i],liked=saved.includes(s.id)
  return <article key={s.id} className="card">
- <button className="cover" onClick={()=>open(s)} aria-label={'Book '+s.name}><img src={photo(s)} alt=""/><span><Icon size={15}/>{s.category}</span></button>
+ <button className="cover" onClick={()=>open(s)} aria-label={(preview?'View ':'Book ')+s.name}><img src={photo(s)} alt=""/><span><Icon size={15}/>{s.category}</span></button>
  <button aria-label={'Save '+s.name} aria-pressed={liked} className="heart" onClick={()=>{const a=liked?saved.filter(x=>x!==s.id):[...saved,s.id];save(a);localStorage.savedServices=JSON.stringify(a)}}><Heart fill={liked?'#ed4266':'none'} color={liked?'#ed4266':'currentColor'} size={19}/></button>
  <div className="info"><div className="row"><h3>{s.name}</h3><strong><Star fill="#ffb21b" color="#ffb21b" size={16}/>{s.rating||'New'}</strong></div>
- <p><MapPin size={16}/>{s.location}</p><div className="row price"><div><b>{money(s.price)}</b> / {units[i]}</div><button onClick={()=>open(s)}>Book now <ArrowRight size={16}/></button></div></div></article>})}</div>
+ <p><MapPin size={16}/>{s.location}</p><div className="row price"><div><b>{money(s.price)}</b> / {units[i]}</div><button onClick={()=>open(s)}>{preview?'Details':'Book now'} <ArrowRight size={16}/></button></div></div></article>})}</div>
  </>}
  </main>
  {modal&&<dialog onCancel={close}><button className="close" onClick={close} aria-label="Close"><X size={18}/></button>
- {done?<><CheckCircle color="#178463"/><h2>Booking confirmed</h2><p>Your reservation is in My bookings.</p><button className="wide blue" onClick={bookingPage}>View my bookings</button></>:cancel?<><h2>Cancel booking?</h2><p>{cancel.service__name} · {cancel.start}</p><button className="wide blue" disabled={busy} onClick={()=>post('cancel',{id:String(cancel.id)})}>Confirm cancellation</button></>:<Reservation {...{selected,day,post,busy}} today={data.today}/>}
+ {done?<><CheckCircle color="#178463"/><h2>Booking confirmed</h2><p>Your reservation is in My bookings.</p><button className="wide blue" onClick={bookingPage}>View my bookings</button></>:cancel?<><h2>Cancel booking?</h2><p>{cancel.service__name} · {cancel.start}</p><button className="wide blue" disabled={busy} onClick={()=>post('cancel',{id:String(cancel.id)})}>Confirm cancellation</button></>:preview?<><h2>{selected.name}</h2><p>{selected.location}</p><p>{selected.description}</p><b>{money(selected.price)} / {units[cats.indexOf(selected.category)]}</b><p>Reservations are unavailable in this preview.</p><button className="blue wide" onClick={close}>Back to services</button></>:<Reservation {...{selected,day,post,busy}} today={data.today}/>}
  {warning}</dialog>}
  </>
 }
